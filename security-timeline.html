@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enterprise Grade Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:           #0a0a0a;
+    --bg-soft:      #111111;
+    --line-rest:    #242424;
+    --line-fill:    #ff6b1f;
+    --line-glow:    #ff8c42;
+    --text:         #f4f4f4;
+    --text-muted:   #6e6e6e;
+    --text-faded:   #4a4a4a;
+    --badge-rest:   #2a2a2a;
+    --badge-rest-t: #6e6e6e;
+    --badge-on:     #ff6b1f;
+    --badge-on-t:   #1a0a02;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Manrope', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255, 107, 31, 0.08), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 110%, rgba(255, 107, 31, 0.05), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  /* Grain overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 96px 32px 200px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---------- Header ---------- */
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 56px;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: fadeUp 0.9s 0.1s ease forwards;
+  }
+
+  .eyebrow::before,
+  .eyebrow::after {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--text-faded);
+    vertical-align: middle;
+    margin: 0 14px;
+  }
+
+  .title {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 800;
+    font-size: clamp(40px, 7vw, 84px);
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: fadeUp 1s 0.25s ease forwards;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    max-width: 460px;
+    margin: 0 auto 140px;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: fadeUp 1s 0.4s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline {
+    position: relative;
+    padding-left: 50%;
+    margin-top: 40px;
+  }
+
+  /* Base gray line */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-rest);
+    transform: translateX(-0.5px);
+  }
+
+  /* Orange fill line — height controlled by JS */
+  .fill {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1px;
+    transform: translateX(-0.5px);
+    background: linear-gradient(
+      to bottom,
+      var(--line-fill) 0%,
+      var(--line-fill) calc(100% - 80px),
+      var(--line-glow) 100%
+    );
+    height: 0;
+    transition: height 0.08s linear;
+    box-shadow: 0 0 12px rgba(255, 107, 31, 0.4);
+    pointer-events: none;
+  }
+
+  /* Glowing tip at the leading edge of the fill */
+  .fill::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-glow);
+    transform: translateX(-50%);
+    box-shadow:
+      0 0 8px var(--line-glow),
+      0 0 20px rgba(255, 107, 31, 0.6),
+      0 0 40px rgba(255, 107, 31, 0.3);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .fill.flowing::after { opacity: 1; }
+
+  /* Each step */
+  .step {
+    position: relative;
+    min-height: 320px;
+    padding-bottom: 80px;
+  }
+
+  .step:last-child { padding-bottom: 0; }
+
+  /* Badge */
+  .badge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    background: var(--badge-rest);
+    color: var(--badge-rest-t);
+    padding: 7px 16px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition:
+      background-color 0.5s ease,
+      color 0.5s ease,
+      box-shadow 0.5s ease,
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 3;
+  }
+
+  .badge.active {
+    background: var(--badge-on);
+    color: var(--badge-on-t);
+    box-shadow:
+      0 0 0 4px rgba(255, 107, 31, 0.12),
+      0 0 24px rgba(255, 107, 31, 0.5);
+    transform: translateX(-50%) scale(1.04);
+  }
+
+  /* Content blocks */
+  .content {
+    position: absolute;
+    width: 44%;
+    top: 180px;
+    opacity: 0.45;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .step.in-view .content { opacity: 1; }
+
+  .content.right {
+    left: calc(50% + 44px);
+    text-align: left;
+  }
+
+  .content.left {
+    right: calc(50% + 44px);
+    text-align: right;
+  }
+
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    color: var(--text);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    transition: color 0.5s ease;
+  }
+
+  .step .label { color: var(--text-muted); }
+  .step.in-view .label { color: var(--text); }
+
+  .desc {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-muted);
+    max-width: 320px;
+    transition: color 0.5s ease;
+  }
+
+  .content.right .desc { margin-left: 0; }
+  .content.left  .desc { margin-left: auto; }
+
+  .step.in-view .desc { color: #c0c0c0; }
+
+  /* Decorative corner marks */
+  .corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--text-faded);
+    pointer-events: none;
+    opacity: 0.4;
+  }
+  .corner.tl { top: 24px; left: 24px; border-right: none; border-bottom: none; }
+  .corner.tr { top: 24px; right: 24px; border-left: none; border-bottom: none; }
+  .corner.bl { bottom: 24px; left: 24px; border-right: none; border-top: none; }
+  .corner.br { bottom: 24px; right: 24px; border-left: none; border-top: none; }
+
+  /* Footer marker */
+  .footer-mark {
+    margin-top: 80px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    color: var(--text-faded);
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 720px) {
+    .wrap { padding: 64px 20px 120px; }
+    .subtitle { margin-bottom: 80px; }
+    .timeline { padding-left: 32px; }
+    .timeline::before, .fill { left: 32px; }
+    .badge { left: 32px; }
+    .content,
+    .content.right,
+    .content.left {
+      position: static;
+      width: 100%;
+      text-align: left;
+      padding-left: 56px;
+      padding-top: 56px;
+      margin-bottom: 0;
+    }
+    .content.left .desc,
+    .content.right .desc { margin-left: 0; max-width: 100%; }
+    .step { min-height: auto; padding-bottom: 60px; }
+    .corner { display: none; }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .fill { transition: none; }
+    .badge, .content, .label, .desc { transition: none; }
+    .eyebrow, .title, .subtitle { animation: none; opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<div class="wrap">
+
+  <div class="eyebrow">SECURITY</div>
+
+  <h1 class="title">Enterprise Grade<br>Security</h1>
+
+  <p class="subtitle">
+    Built from the ground up to protect what matters — scroll to see how each layer fits together.
+  </p>
+
+  <div class="timeline" id="timeline">
+
+    <div class="fill" id="fill"></div>
+
+    <div class="step" data-step="1">
+      <div class="badge" data-badge="1">01 — DE</div>
+      <div class="content right">
+        <div class="label">Data Encryption</div>
+        <p class="desc">Information is encrypted in transit and at rest with industry-leading standards.</p>
+      </div>
+    </div>
+
+    <div class="step" data-step="2">
+      <div class="badge" data-badge="2">02 — AC</div>
+      <div class="content left">
+        <div class="label">Access Control</div>
+        <p class="desc">Only the right people can access the right data, at the right time.</p>
+      </div>
+    </div>
+
+    <div class="step" data-step="3">
+      <div class="badge" data-badge="3">03 — IP</div>
+      <div class="content right">
+        <div class="label">Infrastructure Protection</div>
+        <p class="desc">Built on secure cloud architecture with 24/7 monitoring.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-mark">END OF TRANSMISSION</div>
+
+</div>
+
+<script>
+(() => {
+  const timeline = document.getElementById('timeline');
+  const fill     = document.getElementById('fill');
+  const badges   = Array.from(document.querySelectorAll('.badge'));
+  const steps    = Array.from(document.querySelectorAll('.step'));
+
+  // Scroll-progress mapping (in viewport-height units):
+  //   START_OFFSET: how far down the viewport the timeline's TOP is when the fill begins
+  //   END_OFFSET:   how far down the viewport the timeline's BOTTOM is when the fill is complete
+  // The end is also clamped to the maximum scrollable position, so the fill is
+  // guaranteed to reach 100% by the time the user hits the bottom of the page.
+  const START_OFFSET = 0.70;
+  const END_OFFSET   = 0.30;
+
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+
+    const vh        = window.innerHeight;
+    const scrollY   = window.scrollY || window.pageYOffset;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+
+    const tlRect    = timeline.getBoundingClientRect();
+    const tlHeight  = tlRect.height;
+    const tlTopAbs  = tlRect.top + scrollY;
+
+    // Map scroll range → fill range
+    const startScrollY = tlTopAbs - vh * START_OFFSET;
+    let   endScrollY   = tlTopAbs + tlHeight - vh * END_OFFSET;
+    endScrollY = Math.min(endScrollY, maxScroll); // ensure completion at page bottom
+
+    let progress;
+    if (endScrollY <= startScrollY) {
+      // Page geometry edge case — fall back to overall scroll fraction
+      progress = maxScroll > 0 ? scrollY / maxScroll : 1;
+    } else {
+      progress = (scrollY - startScrollY) / (endScrollY - startScrollY);
+    }
+    progress = Math.max(0, Math.min(1, progress));
+
+    const fillFromTop = progress * tlHeight;
+    fill.style.height = fillFromTop + 'px';
+
+    // Glow tip visible while the fill is in motion
+    fill.classList.toggle('flowing', progress > 0 && progress < 1);
+
+    // Activate badges once the fill passes their midpoint (relative to timeline top)
+    badges.forEach(badge => {
+      const bRect = badge.getBoundingClientRect();
+      const bMidFromTimelineTop = (bRect.top + bRect.bottom) / 2 - tlRect.top;
+      badge.classList.toggle('active', bMidFromTimelineTop <= fillFromTop + 4);
+    });
+
+    // Sync each step's reading state with its badge
+    steps.forEach(step => {
+      const stepBadge = step.querySelector('.badge');
+      step.classList.toggle('in-view', stepBadge.classList.contains('active'));
+    });
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      requestAnimationFrame(update);
+      ticking = true;
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  // Run once on load so initial state is correct.
+  update();
+})();
+</script>
+
+</body>
+</html>
